@@ -8,9 +8,10 @@ const STORAGE_KEY = "theme";
 
 /**
  * Runs in <head> before first paint, so the page never flashes the wrong
- * theme. Kept tiny and dependency-free on purpose.
+ * theme. Dark is the default for everyone; only a stored "light" choice
+ * (from the toggle) turns it off. Kept tiny and dependency-free on purpose.
  */
-export const themeScript = `(()=>{try{var t=localStorage.getItem("${STORAGE_KEY}");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d);if(sessionStorage.getItem("world")==="1")document.documentElement.setAttribute("data-world","")}catch(e){}})()`;
+export const themeScript = `(()=>{try{var t=localStorage.getItem("${STORAGE_KEY}");var d=t!=="light";document.documentElement.classList.toggle("dark",d);if(sessionStorage.getItem("world")==="1")document.documentElement.setAttribute("data-world","")}catch(e){}})()`;
 
 type Theme = "light" | "dark";
 

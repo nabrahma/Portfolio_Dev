@@ -50,11 +50,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f2ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#111110" },
-  ],
-  colorScheme: "light dark",
+  // Dark by default for everyone, whatever the system setting.
+  themeColor: "#111110",
+  colorScheme: "dark light",
 };
 
 const personJsonLd = {
@@ -74,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${departure.variable}`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${departure.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
