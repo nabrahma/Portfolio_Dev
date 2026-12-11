@@ -1,0 +1,718 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-world], [data-world] *));
+
+/* ------------------------------------------------------------------ *
+ * Design tokens
+ * Warm paper neutrals, one accent. Light is the default; .dark on
+ * <html> switches (set before paint by the inline theme script).
+ * ------------------------------------------------------------------ */
+:root {
+  --background: #f4f2ef;
+  --foreground: #1e1b18;
+  --card: #fbfaf8;
+  --muted: #eae8e3;
+  --muted-foreground: #66615a;
+  --border: #dfdcd6;
+  --accent: #e2531d;
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, transparent);
+  --guide: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --dot: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --shadow-card: 0 1px 1px #0000000d, 0 3px 6px -2px #00000014,
+    0 18px 32px -16px #00000040;
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 180ms;
+  --pad-x: 1.25rem;
+  --pad-y: 2rem;
+  color-scheme: light;
+}
+
+.dark,
+html[data-world] {
+  --background: #111110;
+  --foreground: #e9e8e4;
+  --card: #1a1a18;
+  --muted: #232322;
+  --muted-foreground: #a19e99;
+  --border: #ebe7e01f;
+  --accent: #ff7a45;
+  --guide: color-mix(in oklab, var(--foreground) 7%, transparent);
+  --dot: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --shadow-card: 0 1px 1px #00000040, 0 3px 6px -2px #00000059,
+    0 18px 32px -16px #000000a6;
+  color-scheme: dark;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --pad-x: 2rem;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --pad-x: 2.5rem;
+    --pad-y: 3rem;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-guide: var(--guide);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-pixel: var(--font-departure), var(--font-geist-mono), monospace;
+
+  --ease-out-soft: var(--ease-out-soft);
+  --shadow-card: var(--shadow-card);
+}
+
+/* ------------------------------------------------------------------ *
+ * Base
+ * ------------------------------------------------------------------ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Type scale
+ * ------------------------------------------------------------------ */
+@utility type-display {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  @media (min-width: 40rem) {
+    font-size: 2.25rem;
+    line-height: 1.12;
+  }
+}
+
+@utility type-lead {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  @media (min-width: 40rem) {
+    font-size: 1.5rem;
+  }
+}
+
+@utility type-kicker {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ *
+ * Interaction helpers
+ * ------------------------------------------------------------------ */
+@utility ui-fast {
+  transition-property: opacity, color, background-color, border-color,
+    box-shadow, filter, transform, translate, scale, rotate;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out-soft);
+}
+
+/* Bigger invisible hit target for small inline links and icons. */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(
+    in oklab,
+    var(--muted-foreground) 50%,
+    transparent
+  );
+  text-underline-offset: 4px;
+  text-decoration-thickness: from-font;
+  &:hover {
+    text-decoration-color: var(--foreground);
+  }
+}
+
+/* Dot grid used on project covers and desk tiles. */
+@utility dot-grid {
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Progressive blur at the bottom of the viewport. */
+.bottom-blur > div {
+  position: absolute;
+  inset: 0;
+}
+/* Two layers, not four: every blurred layer is re-blurred on each scroll frame. */
+.bottom-blur > div:nth-child(1) {
+  backdrop-filter: blur(1px);
+  mask: linear-gradient(to bottom, transparent 0%, #000 45%, #000 60%, transparent 100%);
+}
+.bottom-blur > div:nth-child(2) {
+  backdrop-filter: blur(4px);
+  mask: linear-gradient(to bottom, transparent 45%, #000 100%);
+}
+
+
+/* Film grain on cards. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Entry animation: content rises in, staggered with --i. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    filter: blur(4px);
+  }
+}
+.rise-in {
+  animation: rise-in 600ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Route changes: a quick crossfade, and shared project cards morph. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Music card equaliser bars. */
+@keyframes eq {
+  0%, 100% { scale: 1 0.3; }
+  50% { scale: 1 1; }
+}
+
+/* The header mark's circle hops while you point at the mark. */
+@keyframes mark-hop {
+  0%, 100% { translate: 0 0; }
+  35% { translate: 0 -0.28px; }
+  55% { translate: 0 0; }
+  70% { translate: 0 -0.08px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="mark-hop"] { animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ *
+ * World mode (html[data-world], toggled by # in the dock on home).
+ *
+ * The page jumps into a pixel blueprint on a curved screen: pixel type,
+ * wireframe cards, amber pixel-screen images, margin labels, a live
+ * ruler and an inspector (components/layout/blueprint.tsx). Every block
+ * rides the curve of the screen as you scroll: it rolls up from below,
+ * lies flat in the middle and rolls away over the top. That motion is a
+ * scroll-linked CSS animation (animation-timeline: view()), so it runs on
+ * the compositor with no JavaScript per frame.
+ * ------------------------------------------------------------------ */
+html[data-world] {
+  --background: #0b0b0c;
+  --card: #0b0b0c;
+  --muted: #18181a;
+  --muted-foreground: #8d8a85;
+  --border: #ffffff26;
+  background: var(--background);
+}
+html[data-world] body {
+  background: transparent;
+  cursor: crosshair;
+}
+
+/* Pixel type everywhere on the sheet. */
+html[data-world] :is(main, footer, .dock) {
+  font-family: var(--font-pixel);
+  letter-spacing: 0;
+}
+html[data-world] :is(main, footer) :is(.type-display, h1) {
+  letter-spacing: -0.01em;
+}
+
+/* Wireframe: square corners, hairlines, no fills or shadows. */
+html[data-world] :is(main, footer, .dock) *,
+html[data-world] .dock {
+  border-radius: 2px !important;
+}
+html[data-world] :is(main, footer) :is(.bg-card, .bg-muted, [class*="bg-muted/"], [class*="bg-card/"]) {
+  background-color: transparent !important;
+}
+html[data-world] :is(main, footer) .border-border {
+  border-color: #ffffff2e;
+}
+html[data-world] :is(main, footer) :is(.shadow-card, [class*="shadow-"]) {
+  box-shadow: none !important;
+}
+
+/* Images become amber pixel screens: monochrome phosphor under a pixel grid. */
+html[data-world] :is(main, footer) img {
+  filter: grayscale(1) sepia(0.7) saturate(2.4) hue-rotate(-12deg) contrast(1.25) brightness(0.85);
+}
+html[data-world] :is(main, footer) :has(> img[data-nimg="fill"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #000a 1px, transparent 1px) 0 0 / 3px 3px,
+    linear-gradient(#000a 1px, transparent 1px) 0 0 / 3px 3px;
+}
+
+/* Project covers go monochrome amber like the images, so the sheet reads as one drawing. */
+html[data-world] [data-cover] {
+  filter: grayscale(1) sepia(0.55) saturate(1.8) hue-rotate(-12deg) brightness(0.85);
+}
+html[data-world] [data-cover] img {
+  filter: none;
+}
+
+/* Project screenshots give way to line drawings, which sketch themselves in. */
+html[data-world] [data-cover] [data-shot] {
+  display: none;
+}
+html[data-world] [data-blueprint] {
+  display: block;
+  color: #e9e8e4;
+}
+[data-blueprint] :is(.bp-line, .bp-guide, .bp-node, .bp-dim) {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+[data-blueprint] .bp-line {
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+[data-blueprint] .bp-guide {
+  stroke-width: 0.7;
+  stroke-dasharray: 3 3;
+  opacity: 0.35;
+}
+[data-blueprint] .bp-dim {
+  stroke-width: 0.8;
+  opacity: 0.55;
+}
+[data-blueprint] .bp-node {
+  stroke-width: 0.9;
+  fill: #0b0b0c;
+}
+html[data-world] [data-blueprint] .bp-line {
+  animation: sketch 1.6s cubic-bezier(0.5, 0, 0.2, 1) 0.3s forwards;
+}
+html[data-world] [data-blueprint] :is(.bp-guide, .bp-dim, .bp-node) {
+  animation: fade-in 700ms both;
+}
+@keyframes sketch {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-blueprint] .bp-line {
+    stroke-dasharray: none;
+  }
+}
+
+/* Links: dotted accent underline. */
+html[data-world] :is(main, footer) a {
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  text-decoration-style: dotted;
+}
+
+/* Margin labels: "01  PROJECTS", flat, with a leader line to the content. */
+html[data-world] main {
+  counter-reset: sheet;
+}
+html[data-world] main > [data-label] {
+  position: relative;
+  counter-increment: sheet;
+}
+@media (min-width: 72rem) {
+  html[data-world] main > [data-label]::before {
+    content: counter(sheet, decimal-leading-zero) "\00a0\00a0\00a0" attr(data-label);
+    position: absolute;
+    top: 0.35em;
+    right: calc(100% + 2rem);
+    width: min(16rem, 18vw);
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid #ffffff26;
+    font: 11px/1 var(--font-pixel);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+}
+
+/* Behind everything: the stars canvas, column bands, and a vignette. */
+.world-stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.world-horizon {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out-soft);
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 50%, #000 100%),
+    radial-gradient(60% 40% at 50% 112%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
+    repeating-linear-gradient(90deg, #ffffff06 0 96px, transparent 96px 192px);
+}
+html[data-world] .world-horizon {
+  opacity: 1;
+}
+
+/* No glassy blur over moving layers; the depth-of-field bands do that job. */
+html[data-world] .bottom-blur {
+  display: none;
+}
+html[data-world] .dock {
+  backdrop-filter: none;
+  background: #0b0b0cf2;
+  border-color: #ffffff2e;
+  box-shadow: none;
+}
+
+/* The jump: the page dives away into the dark, then flies back in. */
+html[data-world-phase] :has(> #main-content) {
+  will-change: transform, opacity;
+}
+html[data-world-phase="dive"] :has(> #main-content) {
+  animation: world-dive 420ms cubic-bezier(0.6, 0, 0.85, 0.3) both;
+}
+html[data-world-phase="rise"] :has(> #main-content) {
+  animation: world-rise 1150ms cubic-bezier(0.3, 0.8, 0.35, 1) both;
+}
+@keyframes world-dive {
+  to {
+    transform: perspective(1200px) translateZ(-620px) rotateX(26deg) rotateZ(-3deg);
+    opacity: 0;
+  }
+}
+@keyframes world-rise {
+  from {
+    transform: perspective(1200px) translateZ(-1300px) rotateX(-38deg) rotateZ(6deg);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  72% {
+    transform: perspective(1200px) translateZ(60px) rotateX(3deg) rotateZ(-0.6deg);
+  }
+  to {
+    transform: perspective(1200px) translateZ(0) rotateX(0deg) rotateZ(0deg);
+  }
+}
+
+/* A pixel scan line sweeps down the screen as the page comes back in. */
+.world-scan {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 76;
+  height: 26vh;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 2px, #0006 2px 3px),
+    repeating-linear-gradient(#0000 0 2px, #0005 2px 3px),
+    linear-gradient(#0000, color-mix(in oklab, var(--accent) 14%, transparent) 60%, color-mix(in oklab, var(--accent) 60%, transparent) 97%, #fff 100%);
+}
+html[data-world-phase="rise"] .world-scan {
+  animation: scan 1000ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes scan {
+  0% {
+    transform: translate3d(0, -30vh, 0);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 104vh, 0);
+    opacity: 0;
+  }
+}
+
+/* The curved screen: blocks roll over the top and under the bottom. */
+@keyframes drum {
+  0% {
+    transform: perspective(1000px) translate3d(0, -8vh, -520px) rotateX(-66deg) rotateY(5deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.55;
+  }
+  25% {
+    transform: perspective(1000px) translate3d(0, -2.5vh, -140px) rotateX(-33deg) rotateY(2.5deg);
+  }
+  50% {
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
+    opacity: 1;
+  }
+  75% {
+    transform: perspective(1000px) translate3d(0, 2.5vh, -140px) rotateX(33deg) rotateY(-2.5deg);
+  }
+  82% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: perspective(1000px) translate3d(0, 8vh, -520px) rotateX(66deg) rotateY(-5deg);
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  html[data-world] :is(main > [data-label] > :not(dialog), main > :not([data-label], dialog), footer > *) {
+    animation: drum linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-world] :is(main > [data-label] > :not(dialog), main > :not([data-label], dialog), footer > *) {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------- world-mode instruments */
+.blueprint {
+  pointer-events: none;
+  font-family: var(--font-pixel);
+  color: #8d8a85;
+}
+.blueprint-rails {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffffff1c;
+  stroke-width: 1;
+  animation: rails-in 1.2s var(--ease-out-soft) both;
+}
+.blueprint-rails path {
+  vector-effect: non-scaling-stroke;
+}
+@keyframes rails-in {
+  from {
+    opacity: 0;
+    transform: scaleX(1.25);
+  }
+}
+
+/* The top and bottom of the curved screen fall away into the dark. A plain
+   fade, not a backdrop blur: blurring moving 3D layers costs frames. */
+.blueprint-dof {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 55;
+}
+.blueprint-dof-top {
+  top: 0;
+  height: 12vh;
+  background: linear-gradient(#0b0b0c, #0b0b0c00);
+}
+.blueprint-dof-bottom {
+  bottom: 0;
+  height: 18vh;
+  background: linear-gradient(to top, #0b0b0c, #0b0b0c00);
+}
+
+.blueprint-ruler {
+  position: fixed;
+  inset-block: 0;
+  right: max(1rem, 3vw);
+  z-index: 56;
+  width: 3.5rem;
+  overflow: hidden;
+  mask: linear-gradient(transparent, #000 15%, #000 85%, transparent);
+  animation: fade-in 900ms 300ms both;
+}
+.blueprint-ruler-track {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  will-change: transform;
+  background:
+    repeating-linear-gradient(#ffffff2e 0 1px, transparent 1px 10px) 0 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(#ffffff59 0 1px, transparent 1px 100px) 0 0 / 14px 100% no-repeat;
+}
+.blueprint-ruler-track span {
+  position: absolute;
+  left: 20px;
+  translate: 0 -50%;
+  font-size: 10px;
+  color: #ffffff59;
+}
+.blueprint-ruler-mark {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  translate: 0 -50%;
+  padding: 1px 4px;
+  font-size: 10px;
+  color: #0b0b0c;
+  background: #e9e8e4;
+}
+.blueprint-ruler-mark::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 14px;
+  height: 1px;
+  background: #e9e8e4;
+}
+
+/* The inspector: an accent box with corner handles and a devtools-style tag. */
+.blueprint-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 57;
+  opacity: 0;
+  outline: 1px solid var(--accent);
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / 5px 5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 5px 5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 5px 5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 5px 5px no-repeat,
+    color-mix(in oklab, var(--accent) 6%, transparent);
+  transition:
+    opacity 150ms,
+    width 120ms var(--ease-out-soft),
+    height 120ms var(--ease-out-soft),
+    transform 120ms var(--ease-out-soft);
+}
+.blueprint-tag {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -1px;
+  padding: 2px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--accent);
+}
+.blueprint-tag b {
+  display: block;
+  font-weight: 400;
+}
+.blueprint-tag i {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-style: normal;
+  color: #ffffffc4;
+}
+.blueprint-tag i::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  outline: 1px solid #fff8;
+  background: var(--swatch, transparent);
+}
+
+.blueprint-corner {
+  position: fixed;
+  z-index: 56;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  white-space: pre;
+  color: #ffffff59;
+  animation: fade-in 900ms 400ms both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 64rem) {
+  .blueprint-rails,
+  .blueprint-ruler,
+  .blueprint-corner {
+    display: none;
+  }
+}
