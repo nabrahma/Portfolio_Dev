@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Architects_Daughter, Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { CommandMenu } from "@/components/command-menu";
 import { Dock } from "@/components/layout/dock";
@@ -14,6 +14,8 @@ import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
+// The hand-lettered face of # mode (the lo-fi sketch). Not preloaded: it downloads only when # is turned on.
+const sketch = Architects_Daughter({ weight: "400", variable: "--font-sketch", subsets: ["latin"], display: "swap", preload: false });
 const departure = localFont({
   src: "../fonts/DepartureMono-Regular.woff2",
   variable: "--font-departure",
@@ -72,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`dark ${geistSans.variable} ${geistMono.variable} ${departure.variable}`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${departure.variable} ${sketch.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

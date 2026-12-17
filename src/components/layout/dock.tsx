@@ -82,8 +82,8 @@ export function Dock() {
         onClick={() => setWorld(!world)}
         className={cn(btn, world && "bg-muted text-accent")}
         aria-pressed={world}
-        aria-label="3D view"
-        title="3D view"
+        aria-label="Lo-fi sketch: how this site started"
+        title={world ? "Back to the final" : "How it started: the lo-fi sketch"}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
           <path d="M8 3v18M16 3v18M3 8h18M3 16h18" />

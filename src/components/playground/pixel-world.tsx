@@ -35,11 +35,15 @@ export function PixelWorld({ world, className }: { world: WorldId; className?: s
     let cancelled = false;
     let onScreen = false;
 
+    // In # mode the island is drawn as a wireframe placeholder, so it stops rendering.
+    const sketching = () => document.documentElement.hasAttribute("data-world");
     const sync = () => {
       if (!api) return;
-      if (onScreen && document.visibilityState === "visible") api.start();
+      if (onScreen && document.visibilityState === "visible" && !sketching()) api.start();
       else api.stop();
     };
+    const mode = new MutationObserver(sync);
+    mode.observe(document.documentElement, { attributes: true, attributeFilter: ["data-world"] });
 
     const build = () => {
       requested = true;
@@ -71,13 +75,14 @@ export function PixelWorld({ world, className }: { world: WorldId; className?: s
       cancelled = true;
       near.disconnect();
       seen.disconnect();
+      mode.disconnect();
       document.removeEventListener("visibilitychange", sync);
       api?.dispose();
     };
   }, [world, reduce]);
 
   return (
-    <div ref={hostRef} className={cn("relative isolate touch-pan-y overflow-hidden bg-[#10131a] select-none", className)}>
+    <div ref={hostRef} data-sketch="3D island · three.js" className={cn("relative isolate touch-pan-y overflow-hidden bg-[#10131a] select-none", className)}>
       <canvas
         ref={canvasRef}
         role="img"

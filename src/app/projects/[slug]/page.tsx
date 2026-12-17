@@ -48,6 +48,7 @@ function Shot({ img, phone, color, wide }: { img: ProjectImage; phone: boolean; 
   return (
     <figure className={cn("flex min-w-0 flex-col", wide && "sm:col-span-2")}>
       <div
+        data-sketch="screenshot"
         className={cn(
           "relative flex flex-1 items-center justify-center overflow-hidden rounded-xl border border-border",
           phone ? "min-h-[30rem] px-6 py-10 lg:min-h-[38rem]" : "p-3 sm:p-6 lg:min-h-[30rem]",

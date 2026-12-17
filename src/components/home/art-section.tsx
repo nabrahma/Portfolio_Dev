@@ -11,7 +11,7 @@ export function ArtSection() {
         {featuredRenders.map((r, i) => (
           <li key={r.slug} className="min-w-0">
             <Link href={`/art#${r.slug}`} className="group block rounded-2xl border border-border bg-card p-1 outline-offset-4 transition-colors hover:border-foreground/20">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-neutral-900">
+              <span data-sketch="render" className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-neutral-900">
                 <Image
                   src={r.src}
                   alt={r.title}

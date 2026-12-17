@@ -4,14 +4,16 @@ import { useEffect, useRef } from "react";
 import { createStars, DIVE_MS, RISE_MS, type StarMessage } from "./world-stars";
 
 /*
- * 3D world mode, toggled by # in the dock on the home page.
+ * # mode, toggled by # in the dock on every page: the site as a lo-fi
+ * sketch, to show how it started (the look is in globals.css, the notes in
+ * content/thoughts.ts).
  *
  * The jump in: the page dives away while the stars accelerate into
  * hyperspace streaks behind a dark curtain; at the bottom of the dive the
  * page switches to night and flies back in onto the drum (CSS, see
  * globals.css). The jump out runs the same thing in reverse.
  *
- * In the world: a starfield drifts and streaks with your scroll speed (drawn
+ * In the mode: a faint starfield drifts under the graph paper and streaks with your scroll speed (drawn
  * in a worker, off the main thread), and the page leans a few degrees toward
  * the pointer. Nothing runs when the mode is off or the tab is hidden, and
  * the page itself only ever moves by compositor transforms.

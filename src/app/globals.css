@@ -266,22 +266,29 @@ html[data-world] {
 }
 
 /* ------------------------------------------------------------------ *
- * World mode (html[data-world], toggled by # in the dock on home).
+ * # mode (html[data-world], toggled by # in the dock on every page).
  *
- * The page jumps into a pixel blueprint on a curved screen: pixel type,
- * wireframe cards, amber pixel-screen images, margin labels, a live
- * ruler and an inspector (components/layout/blueprint.tsx). Every block
- * rides the curve of the screen as you scroll: it rolls up from below,
- * lies flat in the middle and rolls away over the top. That motion is a
+ * The same page as a lo-fi sketch: how it started before it was the
+ * final. Hand-lettered type on graph paper, pencil outlines with wobbly
+ * hand-drawn corners, crossed-out boxes where images and canvases will
+ * go, line drawings for the project covers, and a sticky note beside each
+ * section saying why it is the way it is (content/thoughts.ts, pinned by
+ * components/layout/blueprint.tsx). The layout is the real one, untouched.
+ *
+ * Every block still rides the curve of the screen as you scroll: a
  * scroll-linked CSS animation (animation-timeline: view()), so it runs on
  * the compositor with no JavaScript per frame.
  * ------------------------------------------------------------------ */
 html[data-world] {
-  --background: #0b0b0c;
-  --card: #0b0b0c;
-  --muted: #18181a;
-  --muted-foreground: #8d8a85;
-  --border: #ffffff26;
+  --background: #141413;
+  --foreground: #e6e2d8;
+  --card: transparent;
+  --muted: #1d1d1b;
+  --muted-foreground: #9a968d;
+  --border: #e6e2d84d;
+  --pencil: #e6e2d8;
+  --pen: #ff6a4d;
+  --note: #efdf7c;
   background: var(--background);
 }
 html[data-world] body {
@@ -289,59 +296,97 @@ html[data-world] body {
   cursor: crosshair;
 }
 
-/* Pixel type everywhere on the sheet. */
+/* Hand lettering everywhere on the sheet. One weight, so no faux bold. */
 html[data-world] :is(main, footer, .dock) {
-  font-family: var(--font-pixel);
+  font-family: var(--font-sketch), var(--font-geist-sans), sans-serif;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
+}
+html[data-world] :is(main, footer) :is(.type-display, h1, h2, h3) {
   letter-spacing: 0;
 }
-html[data-world] :is(main, footer) :is(.type-display, h1) {
-  letter-spacing: -0.01em;
+html[data-world] :is(main, footer) :is(.font-pixel, .font-mono, code, kbd) {
+  font-family: var(--font-sketch), monospace;
 }
 
-/* Wireframe: square corners, hairlines, no fills or shadows. */
-html[data-world] :is(main, footer, .dock) *,
-html[data-world] .dock {
-  border-radius: 2px !important;
-}
-html[data-world] :is(main, footer) :is(.bg-card, .bg-muted, [class*="bg-muted/"], [class*="bg-card/"]) {
+/* Wireframe: no fills, no shadows, pencil outlines with hand-drawn corners. */
+html[data-world] :is(main, footer) :is(.bg-card, .bg-muted, [class*="bg-muted/"], [class*="bg-card/"], [class*="bg-neutral-"], [class*="bg-black"]) {
   background-color: transparent !important;
-}
-html[data-world] :is(main, footer) .border-border {
-  border-color: #ffffff2e;
 }
 html[data-world] :is(main, footer) :is(.shadow-card, [class*="shadow-"]) {
   box-shadow: none !important;
 }
+html[data-world] :is(main, footer) :is(.border, .border-border, [class*="rounded-"]:is([class*="border"])) {
+  border-color: var(--border) !important;
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px !important;
+}
+html[data-world] .dock,
+html[data-world] .dock * {
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px !important;
+}
 
-/* Images become amber pixel screens: monochrome phosphor under a pixel grid. */
+/* Images, canvases and video: crossed-out boxes with a label, the way a wireframe marks "something goes here". */
 html[data-world] :is(main, footer) img {
-  filter: grayscale(1) sepia(0.7) saturate(2.4) hue-rotate(-12deg) contrast(1.25) brightness(0.85);
+  filter: grayscale(1) brightness(0.9);
 }
-html[data-world] :is(main, footer) :has(> img[data-nimg="fill"])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+html[data-world] [data-sketch] {
   background:
-    linear-gradient(90deg, #000a 1px, transparent 1px) 0 0 / 3px 3px,
-    linear-gradient(#000a 1px, transparent 1px) 0 0 / 3px 3px;
+    linear-gradient(to top right, transparent calc(50% - 0.6px), #e6e2d83d calc(50% - 0.6px), #e6e2d83d calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.6px), #e6e2d83d calc(50% - 0.6px), #e6e2d83d calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+    #e6e2d806 !important;
+  outline: 1px dashed #e6e2d859;
+  outline-offset: -1px;
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px !important;
+}
+html[data-world] [data-sketch] > :is(img, canvas, div:not([class*="absolute inset-x"]), .dot-grid),
+html[data-world] [data-sketch] :is(img, canvas, iframe) {
+  opacity: 0 !important;
+}
+html[data-world] [data-sketch]::after {
+  content: attr(data-sketch);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 2px 8px;
+  font: 12px/1.3 var(--font-sketch), sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e6e2d8b3;
+  background: var(--background);
+  pointer-events: none;
 }
 
-/* Project covers go monochrome amber like the images, so the sheet reads as one drawing. */
-html[data-world] [data-cover] {
-  filter: grayscale(1) sepia(0.55) saturate(1.8) hue-rotate(-12deg) brightness(0.85);
-}
-html[data-world] [data-cover] img {
-  filter: none;
+/* The polaroid pile on the desk: outlines of prints, stacked. */
+html[data-world] [data-print] {
+  background: var(--background) !important;
+  outline: 1px solid var(--border);
+  border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px !important;
 }
 
-/* Project screenshots give way to line drawings, which sketch themselves in. */
+/* The record behind the album art: circles in pencil. */
+html[data-world] [class*="repeating-radial-gradient"],
+html[data-world] [class*="repeating-radial-gradient"] span {
+  background: transparent !important;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+/* Project covers: just the outline, the label and a line drawing in pencil. */
+html[data-world] [data-cover],
+html[data-world] [data-cover] * {
+  background: transparent !important;
+}
+html[data-world] [data-cover] :is(.grain, .dot-grid) {
+  display: none;
+}
 html[data-world] [data-cover] [data-shot] {
   display: none;
 }
 html[data-world] [data-blueprint] {
   display: block;
-  color: #e9e8e4;
+  color: var(--pencil);
 }
 [data-blueprint] :is(.bp-line, .bp-guide, .bp-node, .bp-dim) {
   fill: none;
@@ -362,11 +407,12 @@ html[data-world] [data-blueprint] {
 }
 [data-blueprint] .bp-dim {
   stroke-width: 0.8;
-  opacity: 0.55;
+  stroke: var(--pen);
+  opacity: 0.8;
 }
 [data-blueprint] .bp-node {
   stroke-width: 0.9;
-  fill: #0b0b0c;
+  fill: var(--background);
 }
 html[data-world] [data-blueprint] .bp-line {
   animation: sketch 1.6s cubic-bezier(0.5, 0, 0.2, 1) 0.3s forwards;
@@ -385,13 +431,14 @@ html[data-world] [data-blueprint] :is(.bp-guide, .bp-dim, .bp-node) {
   }
 }
 
-/* Links: dotted accent underline. */
+/* Links are marked up in red pen. */
 html[data-world] :is(main, footer) a {
-  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
-  text-decoration-style: dotted;
+  text-decoration-color: var(--pen);
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1px;
 }
 
-/* Margin labels: "01  PROJECTS", flat, with a leader line to the content. */
+/* In the margin: "01 — PROJECTS", and under it a sticky note on why it is like this. */
 html[data-world] main {
   counter-reset: sheet;
 }
@@ -401,21 +448,46 @@ html[data-world] main > [data-label] {
 }
 @media (min-width: 72rem) {
   html[data-world] main > [data-label]::before {
-    content: counter(sheet, decimal-leading-zero) "\00a0\00a0\00a0" attr(data-label);
+    content: counter(sheet, decimal-leading-zero) "\00a0\00a0—\00a0\00a0" attr(data-label);
     position: absolute;
     top: 0.35em;
-    right: calc(100% + 2rem);
-    width: min(16rem, 18vw);
+    right: calc(100% + 2.5rem);
+    width: min(15rem, 17vw);
     padding-bottom: 0.45rem;
-    border-bottom: 1px solid #ffffff26;
-    font: 11px/1 var(--font-pixel);
-    letter-spacing: 0.14em;
+    border-bottom: 1px solid #e6e2d840;
+    font: 13px/1 var(--font-sketch), sans-serif;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted-foreground);
   }
+  html[data-world] main > [data-label]::after {
+    position: absolute;
+    top: 2.6rem;
+    right: calc(100% + 2.5rem);
+    width: min(15rem, 17vw);
+    padding: 0.75rem 0.85rem 0.9rem;
+    font: 14px/1.45 var(--font-sketch), sans-serif;
+    color: #2a2721;
+    background:
+      linear-gradient(#0000000d, #0000 1.4rem),
+      var(--note);
+    box-shadow: 0 10px 18px -10px #000c, 0 2px 0 #00000026;
+    rotate: -1.6deg;
+    transform-origin: top left;
+    animation: note-in 700ms var(--ease-out-soft) 500ms both;
+  }
+  html[data-world] main > [data-label]:nth-child(even)::after {
+    rotate: 1.4deg;
+  }
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    translate: -12px 6px;
+  }
 }
 
-/* Behind everything: the stars canvas, column bands, and a vignette. */
+/* Behind everything: the stars canvas (the jump in), then graph paper and a vignette. */
 .world-stars {
   position: fixed;
   inset: 0;
@@ -423,6 +495,11 @@ html[data-world] main > [data-label] {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  transition: opacity 1.4s var(--ease-out-soft) 0.3s;
+}
+/* Once the page has landed, the stars give way to the paper. */
+html[data-world]:not([data-world-phase]) .world-stars {
+  opacity: 0.18;
 }
 .world-horizon {
   position: fixed;
@@ -432,9 +509,11 @@ html[data-world] main > [data-label] {
   opacity: 0;
   transition: opacity 900ms var(--ease-out-soft);
   background:
-    radial-gradient(120% 90% at 50% 45%, transparent 50%, #000 100%),
-    radial-gradient(60% 40% at 50% 112%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
-    repeating-linear-gradient(90deg, #ffffff06 0 96px, transparent 96px 192px);
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, #000000b3 100%),
+    linear-gradient(#e6e2d812 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, #e6e2d812 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(#e6e2d808 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #e6e2d808 1px, transparent 1px) 0 0 / 24px 24px;
 }
 html[data-world] .world-horizon {
   opacity: 1;
@@ -446,8 +525,8 @@ html[data-world] .bottom-blur {
 }
 html[data-world] .dock {
   backdrop-filter: none;
-  background: #0b0b0cf2;
-  border-color: #ffffff2e;
+  background: #141413f2;
+  border-color: #e6e2d859;
   box-shadow: none;
 }
 
@@ -495,7 +574,7 @@ html[data-world-phase="rise"] :has(> #main-content) {
   background:
     repeating-linear-gradient(90deg, #0000 0 2px, #0006 2px 3px),
     repeating-linear-gradient(#0000 0 2px, #0005 2px 3px),
-    linear-gradient(#0000, color-mix(in oklab, var(--accent) 14%, transparent) 60%, color-mix(in oklab, var(--accent) 60%, transparent) 97%, #fff 100%);
+    linear-gradient(#0000, #e6e2d814 60%, #e6e2d866 97%, #fff 100%);
 }
 html[data-world-phase="rise"] .world-scan {
   animation: scan 1000ms cubic-bezier(0.45, 0, 0.25, 1) both;
@@ -569,7 +648,7 @@ html[data-world-phase="rise"] .world-scan {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #ffffff1c;
+  stroke: #e6e2d826;
   stroke-width: 1;
   animation: rails-in 1.2s var(--ease-out-soft) both;
 }
@@ -593,12 +672,12 @@ html[data-world-phase="rise"] .world-scan {
 .blueprint-dof-top {
   top: 0;
   height: 12vh;
-  background: linear-gradient(#0b0b0c, #0b0b0c00);
+  background: linear-gradient(#141413, #14141300);
 }
 .blueprint-dof-bottom {
   bottom: 0;
   height: 18vh;
-  background: linear-gradient(to top, #0b0b0c, #0b0b0c00);
+  background: linear-gradient(to top, #141413, #14141300);
 }
 
 .blueprint-ruler {
@@ -634,8 +713,8 @@ html[data-world-phase="rise"] .world-scan {
   translate: 0 -50%;
   padding: 1px 4px;
   font-size: 10px;
-  color: #0b0b0c;
-  background: #e9e8e4;
+  color: #141413;
+  background: #e6e2d8;
 }
 .blueprint-ruler-mark::before {
   content: "";
@@ -705,6 +784,12 @@ html[data-world-phase="rise"] .world-scan {
   white-space: pre;
   color: #ffffff59;
   animation: fade-in 900ms 400ms both;
+}
+.blueprint-key {
+  padding: 0 4px;
+  font-weight: 400;
+  color: #141413;
+  background: var(--note, #efdf7c);
 }
 @keyframes fade-in {
   from {

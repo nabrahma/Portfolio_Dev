@@ -2,15 +2,23 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { thoughts } from "@/content/thoughts";
 
 /*
- * The instruments of world mode, drawn over the page: the curved edges of
- * the screen, depth-of-field blur at the top and bottom, a ruler that
- * scrolls with the page, an inspector that outlines whatever you point at,
- * and sheet readouts in the corners. Mounted only while the mode is on;
- * everything updates by writing to the DOM inside requestAnimationFrame,
- * so React never re-renders on scroll or pointer moves.
+ * The instruments of # mode, the lo-fi sketch of the site: the curved
+ * edges of the screen, fades at the top and bottom, a ruler that scrolls
+ * with the page, an inspector that outlines whatever you point at, sheet
+ * readouts in the corners, and a sticky note beside each section saying
+ * why it is the way it is (content/thoughts.ts). Mounted only while the
+ * mode is on; everything updates by writing to the DOM inside
+ * requestAnimationFrame, so React never re-renders on scroll or pointer
+ * moves.
  */
+
+/** One CSS rule per note, keyed by the section's data-label (see globals.css for the sticky-note look). */
+const NOTES_CSS = Object.entries(thoughts)
+  .map(([label, note]) => `html[data-world] main > [data-label=${JSON.stringify(label)}]::after{content:${JSON.stringify(note)}}`)
+  .join("\n");
 
 function subscribe(cb: () => void) {
   const o = new MutationObserver(cb);
@@ -42,6 +50,7 @@ function sheetOf(path: string) {
 /** A readable name for the font an element is set in. */
 function fontName(family: string) {
   const f = family.toLowerCase();
+  if (f.includes("architects")) return "Architects Daughter";
   if (f.includes("departure")) return "Departure Mono";
   if (f.includes("mono")) return "Geist Mono";
   if (f.includes("geist")) return "Geist";
@@ -160,6 +169,7 @@ function Instruments() {
 
   return (
     <div aria-hidden="true" className="blueprint">
+      <style>{NOTES_CSS}</style>
       <svg className="blueprint-rails" viewBox="0 0 100 100" preserveAspectRatio="none">
         <path d="M15.5 0C13.6 38 13.2 70 7 100" />
         <path d="M17.6 0C16 42 15.5 74 10.5 100" />
@@ -181,9 +191,11 @@ function Instruments() {
         </span>
       </div>
 
-      <span className="blueprint-corner left-5 top-4">NB / PORTFOLIO — SHEET {sheet}</span>
+      <span className="blueprint-corner left-5 top-4">NB / PORTFOLIO — LO-FI SKETCH, HOW IT STARTED — SHEET {sheet}</span>
       <span ref={xyRef} className="blueprint-corner bottom-4 left-5">X 0000  Y 0000</span>
-      <span className="blueprint-corner right-5 bottom-4">REV {rev}</span>
+      <span className="blueprint-corner right-5 bottom-4">
+        REV {rev} — PRESS <b className="blueprint-key">#</b> FOR THE FINAL
+      </span>
     </div>
   );
 }

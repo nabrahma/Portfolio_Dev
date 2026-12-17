@@ -267,7 +267,7 @@ export function MusicCard({ track }: { track: Track }) {
           </div>
 
           {/* the sleeve: artwork, and the video behind it */}
-          <div className="relative h-full overflow-hidden rounded-xl bg-black shadow-md shadow-black/20">
+          <div data-sketch="album art · video" className="relative h-full overflow-hidden rounded-xl bg-black shadow-md shadow-black/20">
             <div
               ref={mount}
               className={cn(

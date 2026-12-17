@@ -45,7 +45,7 @@ export function Gallery({ renders }: { renders: Render[] }) {
               onClick={() => open(i)}
               className="group block w-full cursor-zoom-in rounded-2xl border border-border bg-card p-1 text-left outline-offset-4 transition-colors hover:border-foreground/20"
             >
-              <span className="relative block overflow-hidden rounded-xl bg-neutral-900">
+              <span data-sketch="render" className="relative block overflow-hidden rounded-xl bg-neutral-900">
                 <Image
                   src={r.src}
                   alt={r.title}

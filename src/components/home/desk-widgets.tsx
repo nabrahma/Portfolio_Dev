@@ -293,7 +293,7 @@ export function DotMarkTile() {
   }, [reduce]);
 
   return (
-    <div ref={wrap} className={cn(tile, "aspect-square cursor-crosshair touch-none select-none")}>
+    <div ref={wrap} data-sketch="canvas · dot mark" className={cn(tile, "aspect-square cursor-crosshair touch-none select-none")}>
       <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label="The nb mark drawn in dots. Point at it to scatter them." />
     </div>
   );
@@ -386,6 +386,7 @@ function Print({
 
   return (
     <motion.div
+      data-print
       className={cn(
         "absolute inset-0 rounded-[3px] p-[7%] pb-[18%] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.5)]",
         isTop ? "cursor-grab touch-pan-y active:cursor-grabbing" : "pointer-events-none",
@@ -426,7 +427,7 @@ function Print({
       }}
       whileHover={isTop && !reduce ? { y: -4, scale: 1.02 } : undefined}
     >
-      <span className="relative block aspect-square overflow-hidden bg-neutral-800">
+      <span data-sketch="render" className="relative block aspect-square overflow-hidden bg-neutral-800">
         <Image
           src={r.src}
           alt=""
