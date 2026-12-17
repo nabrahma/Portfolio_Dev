@@ -221,17 +221,20 @@ html[data-world] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Entry animation: content rises in, staggered with --i. */
+/* Entry animation: content rises in, staggered with --i.
+   Opacity and translate only, on purpose: both run on the compositor, so the
+   reveal stays smooth while the page hydrates. A blur here would force it
+   onto the main thread (Chrome will not composite a filter that moves
+   pixels) and it would stutter on every long task during load. */
 @keyframes rise-in {
   from {
     opacity: 0;
-    translate: 0 8px;
-    filter: blur(4px);
+    translate: 0 10px;
   }
 }
 .rise-in {
-  animation: rise-in 600ms var(--ease-out-soft) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation: rise-in 700ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
 }
 
 /* Route changes: a quick crossfade, and shared project cards morph. */

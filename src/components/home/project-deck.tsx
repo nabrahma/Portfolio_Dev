@@ -7,26 +7,28 @@ import { type CoverData, ProjectCover } from "@/components/project/project-cover
 
 type DeckProject = CoverData & { slug: string };
 
-const QUERY = "(min-width: 40rem)";
+const QUERY = "(min-width: 64rem)";
 const subscribe = (cb: () => void) => {
   const mq = matchMedia(QUERY);
   mq.addEventListener("change", cb);
   return () => mq.removeEventListener("change", cb);
 };
 
-/** Resting layout of a four-card hand: left %, top %, rotation. */
-const CARD_WIDTH = 33;
+/** Resting layout of a five-card hand: left %, top %, rotation. */
+const CARD_WIDTH = 29;
 const SLOTS = [
-  { left: 0, top: 10, rotate: -5 },
-  { left: 22.3, top: 1, rotate: -1.5 },
-  { left: 44.7, top: 0, rotate: 2 },
-  { left: 67, top: 9, rotate: 5.5 },
+  { left: 0, top: 11, rotate: -5.5 },
+  { left: 17.75, top: 3, rotate: -2.5 },
+  { left: 35.5, top: 0, rotate: 0.5 },
+  { left: 53.25, top: 3, rotate: 3 },
+  { left: 71, top: 11, rotate: 6 },
 ];
 
 const spring = { type: "spring", stiffness: 300, damping: 30, mass: 0.8 } as const;
 
 /**
- * Desktop: four cards laid down like a hand. Pointing at one lifts and
+ * Desktop: five cards laid down like a hand, in a band wider than the
+ * reading column so each card keeps a readable label. Pointing at one lifts and
  * straightens it while the rest step back and blur, so only one thing
  * asks for attention. Mobile: a plain swipeable row.
  */
@@ -37,7 +39,7 @@ export function ProjectDeck({ projects }: { projects: DeckProject[] }) {
 
   return (
     <ul
-      className="no-scrollbar -mx-(--pad-x) mt-6 flex snap-x snap-mandatory scroll-px-(--pad-x) gap-3 overflow-x-auto px-(--pad-x) pb-4 sm:relative sm:mx-0 sm:block sm:aspect-[100/27] sm:overflow-visible sm:px-0 sm:pb-0"
+      className="no-scrollbar -mx-(--pad-x) mt-6 flex snap-x snap-mandatory scroll-px-(--pad-x) gap-3 overflow-x-auto px-(--pad-x) pb-4 [--row:min(64rem,calc(100vw-4rem))] lg:relative lg:mr-0 lg:ml-[calc(50%-var(--row)/2)] lg:block lg:aspect-[100/23.5] lg:w-(--row) lg:overflow-visible lg:px-0 lg:pb-0"
       onPointerLeave={() => setActive(null)}
     >
       {cards.map((p, i) => (
@@ -106,7 +108,7 @@ function DeckCard({
 
   return (
     <motion.li
-      className="w-[80%] shrink-0 snap-start [perspective:1200px] sm:absolute sm:left-(--left) sm:top-(--top) sm:w-(--w)"
+      className="w-[80%] shrink-0 snap-start [perspective:1200px] sm:w-[46%] lg:absolute lg:left-(--left) lg:top-(--top) lg:w-(--w)"
       style={{ "--left": `${slot.left}%`, "--top": `${slot.top}%`, "--w": `${CARD_WIDTH}%`, zIndex: state === "active" ? 20 : index + 1 } as React.CSSProperties}
       initial={false}
       animate={target}
@@ -124,7 +126,7 @@ function DeckCard({
         >
           <ViewTransition name={`project-card-${project.slug}`}>
             <div>
-              <ProjectCover project={project} sizes="(min-width: 896px) 290px, (min-width: 640px) 33vw, 80vw" eager />
+              <ProjectCover project={project} sizes="(min-width: 1024px) 300px, (min-width: 640px) 46vw, 80vw" eager />
             </div>
           </ViewTransition>
           {/* Sheen that follows the pointer */}

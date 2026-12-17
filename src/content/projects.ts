@@ -47,7 +47,7 @@ export type Project = {
   color: string;
   cover: ProjectImage & { layout: "window" | "phone" };
   gallery: ProjectImage[];
-  /** Shown in the fanned deck on the home page (pick four). */
+  /** Shown in the fanned deck on the home page (up to five). */
   featured?: boolean;
   /** A live, interactive demo rendered on the project page. */
   demo?: "attendance";
@@ -56,70 +56,6 @@ export type Project = {
 const gh = (repo: string) => `https://github.com/nabrahma/${repo}`;
 
 export const projects: Project[] = [
-  {
-    slug: "lathe",
-    featured: true,
-    name: "Lathe",
-    tagline: "Offline file converter",
-    file: "lathe.go",
-    kind: "Desktop app",
-    year: 2026,
-    status: "Released · v1.0",
-    role: "Solo: design, engineering, packaging",
-    pitch: ["Convert, compress and read files.", "Nothing leaves your machine."],
-    summary:
-      "A desktop app for 27 everyday file tasks (PDF, images, OCR, Office documents, audio and video) that runs entirely offline. iLovePDF, except your files never leave the computer.",
-    problem:
-      "The files people convert are usually the sensitive ones: IDs, payslips, signed forms. Online converters ask you to upload them to a stranger's server, then cap the size, watermark the result and meter you by the day.",
-    built: [
-      "27 tasks as cards. Drop a file and the grid filters itself to what you can do with that file.",
-      "Every task screen has the file attached, at most three options with sensible defaults, and one button carrying a verb.",
-      "Tiered dependencies: an 18.1 MB download, with FFmpeg, Tesseract and Ghostscript fetched or detected only the first time a task needs them.",
-      "A command-line interface over the same task registry: output paths on stdout, progress on stderr.",
-      "Builds for Windows, macOS and Linux from one codebase.",
-    ],
-    notes: [
-      {
-        title: "Privacy is a test, not a promise",
-        body: "No package outside internal/deps and internal/update may import network code, and the whole conversion suite runs in CI with outbound access blocked.",
-      },
-      {
-        title: "Inputs are never touched",
-        body: "Every output is written to a temp file beside its destination and atomically renamed, so a crash mid-conversion cannot damage the original.",
-      },
-      {
-        title: "Compression that actually compresses",
-        body: "A lossless pass reports a scanned PDF as already optimal, which is true and useless. Lathe re-encodes the images inside; if Ghostscript is installed it runs both paths and keeps the smaller file.",
-      },
-      {
-        title: "Errors in plain words",
-        body: "No engine error reaches the user untranslated. “exit status 137” is not a message.",
-      },
-      {
-        title: "One entry per task",
-        body: "Adding a task means one registry entry and teaching one engine to handle it. The interface and the CLI pick it up automatically.",
-      },
-    ],
-    stats: [
-      { value: "479 ms", label: "cold start" },
-      { value: "31.8 MB", label: "idle memory" },
-      { value: "87%", label: "smaller scanned PDF" },
-      { value: "18.1 MB", label: "download" },
-    ],
-    stack: ["Go", "Wails", "React", "TypeScript", "pdfcpu", "Tesseract", "FFmpeg", "LibreOffice", "Docker", "GitHub Actions"],
-    links: [
-      { label: "Source", href: gh("Lathe"), kind: "source" },
-      { label: "Download", href: `${gh("Lathe")}/releases/latest`, kind: "download" },
-    ],
-    repo: "Lathe",
-    color: "#ffe500",
-    cover: { src: "/projects/lathe/home.png", label: "Home", alt: "Lathe's home screen: a grid of PDF tasks under the line “Nothing leaves this machine.”", width: 1900, height: 1150, layout: "window" },
-    gallery: [
-      { src: "/projects/lathe/filtered.png", label: "Drop a file, the grid filters", alt: "Dropping a file filters the task grid to what that file supports", width: 1900, height: 1150 },
-      { src: "/projects/lathe/task.png", label: "One task, three options", alt: "The Compress PDF task screen with three quality options", width: 1900, height: 1150 },
-      { src: "/projects/lathe/result.png", label: "Done, with the size saved", alt: "A finished conversion with the size saved", width: 1900, height: 1150 },
-    ],
-  },
   {
     slug: "shortcircuit",
     featured: true,
@@ -178,6 +114,128 @@ export const projects: Project[] = [
     cover: { src: "/projects/shortcircuit/cover.svg", label: "A session, annotated", alt: "An intraday price chart stretching above VWAP, rejecting, and breaking its trigger level", width: 1600, height: 1000, layout: "window" },
     gallery: [
       { src: "/projects/shortcircuit/pipeline.svg", label: "The execution plane", alt: "ShortCircuit's execution pipeline, from signal to active monitor", width: 1600, height: 900 },
+    ],
+  },
+  {
+    slug: "focus-forest",
+    featured: true,
+    name: "Focus Forest",
+    tagline: "Focus timer, pixel forest",
+    file: "focus-forest.ts",
+    kind: "Full-stack web app",
+    year: 2026,
+    status: "Live",
+    role: "Solo: product, engineering, pixel art",
+    pitch: ["Every focused minute grows a tree.", "Every day you show up plants one on your island."],
+    summary:
+      "A focus timer that grows a pixel-art forest on a floating island, one tree for every day you show up. Spend the leaves you earn building on your island, visit friends' islands, race weekly leagues and follow Mio's story across a year. Everything, from the art to the lofi radio, is generated by code.",
+    problem:
+      "Students fight three problems at once: distraction, no accountability when studying alone, and no visible record of long-term effort. Timers and to-do apps each handle one of them in isolation.",
+    built: [
+      "Sessions from 15 to 90 minutes grow today's tree through five stages, and every day you focus plants a new one.",
+      "Build mode: spend leaves on paths, ponds, lanterns and benches, drag anything anywhere, and buy land in up to 16 rings.",
+      "Mio's story in three books, unlocked by focusing rather than bingeing; each chapter wakes one of the dead islands around yours.",
+      "Weekly leagues of 25 at your level, squads of up to five, friends' islands to visit and shareable tree cards.",
+      "Guest mode with no account, offline sessions, Web Push, data export and account deletion.",
+    ],
+    notes: [
+      {
+        title: "Drawn in code",
+        body: "The island, trees, Mio, clouds, icons and logo are all drawn on a palette-indexed pixel buffer by an isometric renderer. Tests walk Mio across islands of 1, 12, 143 and 365 days and check she never walks through water, buildings, fences or trees.",
+      },
+      {
+        title: "Honest, not anxious",
+        body: "A session you give up does not count, and growth you already have is never taken away. League points cap at four a day, so nobody can grind past you.",
+      },
+      {
+        title: "The server keeps score",
+        body: "Clients send minutes and task status; growth is computed by the score engine on the server, so a tree cannot be grown from the browser console.",
+      },
+      {
+        title: "Midnight is local",
+        body: "A job finalises each player's day at their own local midnight, in their own time zone, instead of one UTC cutoff for everyone.",
+      },
+      {
+        title: "A radio with no files",
+        body: "Amagi FM synthesises chords, drums and vinyl crackle live with Web Audio. The wall clock decides what plays, so everyone hears the same broadcast.",
+      },
+      {
+        title: "No auth vendor",
+        body: "Sign-in runs inside the API with Better Auth: scrypt-hashed passwords and sessions kept in Postgres behind an httpOnly cookie, so logging out ends a session at once.",
+      },
+    ],
+    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "TanStack Query", "Zustand", "Canvas", "Web Audio", "Express", "Zod", "Prisma", "PostgreSQL", "Better Auth", "Redis", "BullMQ", "Render", "Vercel"],
+    links: [
+      { label: "Live", href: "https://focus-forest-omega.vercel.app", kind: "live" },
+      { label: "Source", href: gh("Focus-Forest"), kind: "source" },
+    ],
+    repo: "Focus-Forest",
+    color: "#2244f2",
+    cover: { src: "/projects/focus-forest/focus.png", label: "Focus", alt: "Focus Forest's Focus page: a floating pixel-art island of trees, Mio, and the timer set to 25 minutes", width: 1600, height: 900, layout: "window" },
+    gallery: [
+      { src: "/projects/focus-forest/forest.png", label: "My forest, after 143 days", alt: "The island after 143 days, with its score, leaves and stats", width: 1600, height: 900 },
+      { src: "/projects/focus-forest/build.png", label: "Build mode", alt: "Build mode: the shop beside a close-up of the island", width: 1600, height: 900 },
+      { src: "/projects/focus-forest/story.png", label: "Mio's story", alt: "Mio introducing herself at the start of the story", width: 1600, height: 900 },
+      { src: "/projects/focus-forest/session.png", label: "Focusing", alt: "A focus session: today's sapling on its own small island", width: 1600, height: 900 },
+    ],
+  },
+  {
+    slug: "presently",
+    featured: true,
+    demo: "attendance",
+    name: "Presently",
+    tagline: "Know what you can miss",
+    file: "presently.tsx",
+    kind: "Progressive web app",
+    year: 2026,
+    status: "Live",
+    role: "Solo: design, engineering",
+    pitch: ["Can I skip today?", "Answered the moment you open it."],
+    summary:
+      "An installable, offline-first attendance tracker that answers “can I skip today?” before anything else. Every subject is judged on its own and drawn as a line on a transit map, from the first class of the semester to the last. Built for my own college, ABV-IIITM Gwalior, whose academic calendars are built in.",
+    problem:
+      "A percentage tells you where you have been, not what to do next. Students do the arithmetic in their heads, subject by subject, and get it wrong in exactly the case that matters: one class from the line.",
+    built: [
+      "“Can I skip today?” lit on a dot-matrix panel, with what skipping each class would cost beside it.",
+      "Three numbers per subject: where you stand, the classes left this semester, and how many of those you can miss.",
+      "Every subject as a transit-map route: missed classes as coral stops, today as a white station, skippable classes dashed in lime.",
+      "A what-if planner: drag to the skips you have in mind and see where the semester lands.",
+      "A calendar that grows a pixel flower for every kept day, and CSV export of everything.",
+    ],
+    notes: [
+      {
+        title: "Integer maths, on purpose",
+        body: "In floating point, 0.75 × 20 is 14.999999999999998, which turns an exactly-on-target record into an off-by-one. Every formula runs in integer space, so 74.96% counts as below 75% even though it displays as 75.0.",
+      },
+      {
+        title: "Forecast to the end of term",
+        body: "With the semester's dates and timetable, it counts every class still to come, breaks taken out, and solves for how many can be missed while still finishing on target. If the target is out of reach, it says so.",
+      },
+      {
+        title: "Every subject stands alone",
+        body: "Colleges judge each subject on its own, so Presently never shows an average that hides a subject falling behind, and skips never add up across subjects.",
+      },
+      {
+        title: "An offline outbox",
+        body: "A change is queued before its request leaves and cleared only when the server confirms, so closing the app mid-request loses nothing. Ten quick edits collapse into one request.",
+      },
+      {
+        title: "Locked in the database",
+        body: "Every row is scoped to its owner with Postgres row-level security, and a trigger rejects attendance filed against a subject you do not own.",
+      },
+    ],
+    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Motion", "Supabase", "PostgreSQL", "Workbox", "Vercel"],
+    links: [
+      { label: "Live", href: "https://presently-beta.vercel.app", kind: "live" },
+      { label: "Source", href: gh("Presently"), kind: "source" },
+    ],
+    repo: "Presently",
+    color: "#c6f135",
+    cover: { src: "/projects/presently/desktop.png", label: "Today", alt: "Presently on a desktop: 'Can I skip today?' answered on an LED panel, today's check-in, and every subject as a route to the end of the semester", width: 1440, height: 900, layout: "window" },
+    gallery: [
+      { src: "/projects/presently/desktop-subjects.png", label: "Subjects", alt: "Subjects as folders in pink, blue and green, each with its verdict, attendance and route", width: 1440, height: 900 },
+      { src: "/projects/presently/desktop-subject.png", label: "Plan your skips", alt: "One subject with its route, the what-if planner and its full history", width: 1440, height: 900 },
+      { src: "/projects/presently/desktop-calendar.png", label: "The calendar grows a garden", alt: "The calendar: a pixel flower on every day attended and a coral cross where a class was missed", width: 1440, height: 900 },
     ],
   },
   {
@@ -244,106 +302,67 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "presently",
+    slug: "lathe",
     featured: true,
-    demo: "attendance",
-    name: "Presently",
-    tagline: "Attendance, without the maths",
-    file: "presently.tsx",
-    kind: "Progressive web app",
+    name: "Lathe",
+    tagline: "Offline file converter",
+    file: "lathe.go",
+    kind: "Desktop app",
     year: 2026,
-    status: "Live",
-    role: "Solo: design, engineering",
-    pitch: ["Attendance, without the mental arithmetic.", "Know exactly how many classes you can miss."],
+    status: "Released · v1.0",
+    role: "Solo: design, engineering, packaging",
+    pitch: ["Convert, compress and read files.", "Nothing leaves your machine."],
     summary:
-      "An offline-first PWA that tells a student, for each subject, how many classes they can miss or must attend to stay on target. Built for my own college, ABV-IIITM Gwalior, whose academic calendars are built in.",
+      "A desktop app for 27 everyday file tasks (PDF, images, OCR, Office documents, audio and video) that runs entirely offline. iLovePDF, except your files never leave the computer.",
     problem:
-      "A percentage tells you where you have been, not what to do next. Students do the arithmetic in their heads, subject by subject, and get it wrong in exactly the case that matters: one class from the line.",
+      "The files people convert are usually the sensitive ones: IDs, payslips, signed forms. Online converters ask you to upload them to a stranger's server, then cap the size, watermark the result and meter you by the day.",
     built: [
-      "One tap per class to mark Present, Absent, Cancelled or Holiday, or the whole day at once.",
-      "One number per subject: “miss your next 3” or “attend your next 14”.",
-      "A term calendar to backfill or correct any past day.",
-      "Semesters with breaks, so classes only appear on days they can actually happen.",
-      "No account needed: local-only mode, or sign in to sync across devices.",
+      "27 tasks as cards. Drop a file and the grid filters itself to what you can do with that file.",
+      "Every task screen has the file attached, at most three options with sensible defaults, and one button carrying a verb.",
+      "Tiered dependencies: an 18.1 MB download, with FFmpeg, Tesseract and Ghostscript fetched or detected only the first time a task needs them.",
+      "A command-line interface over the same task registry: output paths on stdout, progress on stderr.",
+      "Builds for Windows, macOS and Linux from one codebase.",
     ],
     notes: [
       {
-        title: "Integer maths, on purpose",
-        body: "In floating point, 0.75 × 20 is 14.999999999999998, which turns an exactly-on-target record into an off-by-one. Every formula runs in integer space.",
+        title: "Privacy is a test, not a promise",
+        body: "No package outside internal/deps and internal/update may import network code, and the whole conversion suite runs in CI with outbound access blocked.",
       },
       {
-        title: "No guessing the future",
-        body: "The “can miss” figure assumes every future class is missed, so it never needs to know how many are left in the term, and it is always true right now.",
+        title: "Inputs are never touched",
+        body: "Every output is written to a temp file beside its destination and atomically renamed, so a crash mid-conversion cannot damage the original.",
       },
       {
-        title: "Tested to be minimal",
-        body: "The attendance maths is tested against worked examples plus exhaustive sweeps that check every answer is both correct and the smallest one that works.",
+        title: "Compression that actually compresses",
+        body: "A lossless pass reports a scanned PDF as already optimal, which is true and useless. Lathe re-encodes the images inside; if Ghostscript is installed it runs both paths and keeps the smaller file.",
       },
       {
-        title: "An offline outbox",
-        body: "Every change is saved on the phone immediately and sent the moment it reconnects, so a basement lecture hall with no signal is fine.",
+        title: "Errors in plain words",
+        body: "No engine error reaches the user untranslated. “exit status 137” is not a message.",
+      },
+      {
+        title: "One entry per task",
+        body: "Adding a task means one registry entry and teaching one engine to handle it. The interface and the CLI pick it up automatically.",
       },
     ],
-    stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Motion", "Supabase", "PostgreSQL", "Workbox", "Vercel"],
+    stats: [
+      { value: "479 ms", label: "cold start" },
+      { value: "31.8 MB", label: "idle memory" },
+      { value: "87%", label: "smaller scanned PDF" },
+      { value: "18.1 MB", label: "download" },
+    ],
+    stack: ["Go", "Wails", "React", "TypeScript", "pdfcpu", "Tesseract", "FFmpeg", "LibreOffice", "Docker", "GitHub Actions"],
     links: [
-      { label: "Live", href: "https://presently-beta.vercel.app", kind: "live" },
-      { label: "Source", href: gh("Presently"), kind: "source" },
+      { label: "Source", href: gh("Lathe"), kind: "source" },
+      { label: "Download", href: `${gh("Lathe")}/releases/latest`, kind: "download" },
     ],
-    repo: "Presently",
-    color: "#3ddc68",
-    cover: { src: "/projects/presently/today.png", label: "Today", alt: "Presently's Today screen: the lowest subject at 62.5% against an 80% target", width: 489, height: 1058, layout: "phone" },
+    repo: "Lathe",
+    color: "#ffe500",
+    cover: { src: "/projects/lathe/home.png", label: "Home", alt: "Lathe's home screen: a grid of PDF tasks under the line “Nothing leaves this machine.”", width: 1900, height: 1150, layout: "window" },
     gallery: [
-      { src: "/projects/presently/subjects.png", label: "Subjects", alt: "Subjects, each with its percentage against target", width: 489, height: 1058 },
-      { src: "/projects/presently/subject.png", label: "One subject", alt: "One subject in detail: 14 classes needed to get back to 80%", width: 489, height: 1058 },
-      { src: "/projects/presently/calendar.png", label: "The term calendar", alt: "The term calendar with a dot under every day", width: 489, height: 1058 },
-    ],
-  },
-  {
-    slug: "focus-forest",
-    name: "Focus Forest",
-    tagline: "Collaborative study timer",
-    file: "focus-forest.ts",
-    kind: "Full-stack web app",
-    year: 2026,
-    status: "In development",
-    role: "Solo: product, backend, frontend",
-    pitch: ["Every focused minute grows a tree.", "Seven honest days grow a forest."],
-    summary:
-      "A collaborative Pomodoro platform for college students. Focus sessions grow one tree a day, seven days grow a weekly forest, and study groups keep each other honest with streaks and leaderboards.",
-    problem:
-      "Students fight three problems at once: distraction, no accountability when studying alone, and no visible record of long-term effort. Timers and to-do apps each handle one of them in isolation.",
-    built: [
-      "Timer variants that feed a daily tree growing in stages, with a golden tree for completed tasks.",
-      "Solo and group calendars, streaks, and two group modes.",
-      "Leaderboards served from a Redis sorted set.",
-      "A typed REST API for auth, sessions, trees, groups, leaderboards and stats.",
-    ],
-    notes: [
-      {
-        title: "The server keeps score",
-        body: "Clients send minutes and task status; stage progress is computed server-side by the score engine, so a tree cannot be grown from the browser console.",
-      },
-      {
-        title: "Midnight is local",
-        body: "Instead of one UTC cron, an hourly job processes the users whose local time is 00:00, so every tree resets at its owner's own midnight.",
-      },
-      {
-        title: "The hot path stays short",
-        body: "Streak checks are queued to BullMQ after the database write, so submitting a session returns without waiting on them.",
-      },
-      {
-        title: "Validated at the door",
-        body: "Every request body passes a Zod schema, and auth middleware checks the JWT against a token blocklist.",
-      },
-    ],
-    stack: ["TypeScript", "Node.js", "Express", "Prisma", "PostgreSQL", "Supabase", "Redis", "BullMQ", "Zod", "React", "Vite", "Zustand", "Framer Motion", "Render"],
-    links: [{ label: "Source", href: gh("Focus-Forest"), kind: "source" }],
-    repo: "Focus-Forest",
-    color: "#00753f",
-    cover: { src: "/projects/focus-forest/timer.png", label: "The timer", alt: "Focus Forest: an isometric forest beside a 25-minute focus timer", width: 1728, height: 1117, layout: "window" },
-    gallery: [
-      { src: "/projects/focus-forest/session.png", label: "In session", alt: "A focus session in progress", width: 1728, height: 1117 },
-      { src: "/projects/focus-forest/forest.png", label: "The forest, after 45 sessions", alt: "The forest view after 45 sessions", width: 1728, height: 1117 },
+      { src: "/projects/lathe/filtered.png", label: "Drop a file, the grid filters", alt: "Dropping a file filters the task grid to what that file supports", width: 1900, height: 1150 },
+      { src: "/projects/lathe/task.png", label: "One task, three options", alt: "The Compress PDF task screen with three quality options", width: 1900, height: 1150 },
+      { src: "/projects/lathe/result.png", label: "Done, with the size saved", alt: "A finished conversion with the size saved", width: 1900, height: 1150 },
     ],
   },
 ];

@@ -22,10 +22,14 @@ const idle = (timeout: number) =>
     else window.setTimeout(resolve, 60);
   });
 
-/** Downloads the engine once the page has settled. */
+/**
+ * Downloads the engine once the page has settled. The wait after `load`
+ * keeps three.js (a long parse on a phone) clear of the intro reveal and
+ * the first scroll; it is still ready long before anyone reaches an island.
+ */
 export function preloadEngine() {
   if (engine) return;
-  const go = () => idle(4000).then(loadEngine);
+  const go = () => new Promise((r) => window.setTimeout(r, 2500)).then(() => idle(4000)).then(loadEngine);
   if (document.readyState === "complete") void go();
   else window.addEventListener("load", () => void go(), { once: true });
 }
