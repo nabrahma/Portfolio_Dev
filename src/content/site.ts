@@ -5,10 +5,10 @@
 export const site = {
   name: "Nabaskar Brahma",
   shortName: "nabaskar",
-  role: "Creative Developer",
+  role: "Creative Developer, Designer & 3D Artist",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://nabaskarbrahma-portfolio-sde.vercel.app").replace(/\/$/, ""),
   description:
-    "Nabaskar Brahma, creative developer. Offline-first desktop tools, full-stack web apps, a live trading engine, and Go contributions to CNCF's kthena.",
+    "Nabaskar Brahma, creative developer, designer and 3D artist. Offline-first desktop tools, full-stack web apps, a live trading engine, and Go contributions to CNCF's kthena.",
   location: "India",
   timeZone: "Asia/Kolkata",
   timeZoneLabel: "IST",

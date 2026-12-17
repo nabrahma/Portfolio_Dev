@@ -175,51 +175,6 @@ export class Leaves {
 /* ---------------------------------------------------------- fireflies */
 
 /** Blinking pixels that come out after dark, gathered around `anchors` ([x, z, radius]). */
-export class Fireflies {
-  readonly points: THREE.Points;
-  private base: Float32Array;
-  private colors: Float32Array;
-  private n: number;
-
-  constructor(kit: Kit, anchors: [number, number, number][], n = 30) {
-    this.n = n;
-    this.base = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const [ax, az, r] = anchors[i % anchors.length];
-      const a = Math.random() * Math.PI * 2;
-      const d = Math.random() * r;
-      this.base.set([ax + Math.cos(a) * d, 0.4 + Math.random() * 1.6, az + Math.sin(a) * d], i * 3);
-    }
-    const geo = kit.own(new THREE.BufferGeometry());
-    geo.setAttribute("position", new THREE.BufferAttribute(this.base.slice(), 3));
-    this.colors = new Float32Array(n * 3);
-    geo.setAttribute("color", new THREE.BufferAttribute(this.colors, 3));
-    this.points = onFx(
-      new THREE.Points(
-        geo,
-        kit.own(new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })),
-      ),
-    );
-    this.points.frustumCulled = false;
-  }
-
-  update(t: number, night: number) {
-    this.points.visible = night > 0.05;
-    if (!this.points.visible) return;
-    const pos = this.points.geometry.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < this.n; i++) {
-      const k = i * 3;
-      pos.setXYZ(i, this.base[k] + Math.sin(t * 0.4 + i * 1.7) * 0.5, this.base[k + 1] + Math.sin(t * 0.9 + i) * 0.3, this.base[k + 2] + Math.cos(t * 0.35 + i * 2.3) * 0.5);
-      const b = Math.max(0, Math.sin(t * (0.8 + (i % 5) * 0.3) + i * 4)) ** 3 * night * 3;
-      this.colors[k] = b;
-      this.colors[k + 1] = b * 0.95;
-      this.colors[k + 2] = b * 0.45;
-    }
-    pos.needsUpdate = true;
-    (this.points.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
-  }
-}
-
 /* --------------------------------------------------------------- fish */
 
 const FISH_COLORS = ["#f08a2c", "#f4f1e8", "#e8433a"];
@@ -372,64 +327,6 @@ export class Garden {
       const wob = Math.sin(p.bounce * 18) * p.bounce * 0.3;
       p.group.scale.set(Math.max(0.001, grow * (1 - wob * 0.5)), Math.max(0.001, grow * (1 + wob)), Math.max(0.001, grow * (1 - wob * 0.5)));
     }
-  }
-}
-
-/* ------------------------------------------------------------- sparks */
-
-/** Embers that rise from a fire, drift and wink out. */
-export class Sparks {
-  readonly points: THREE.Points;
-  private n = 90;
-  private p = new Float32Array(this.n * 3);
-  private v = new Float32Array(this.n * 3);
-  private life = new Float32Array(this.n);
-  private colors = new Float32Array(this.n * 3);
-  private next = 0;
-
-  constructor(
-    kit: Kit,
-    private x: number,
-    private z: number,
-  ) {
-    const geo = kit.own(new THREE.BufferGeometry());
-    geo.setAttribute("position", new THREE.BufferAttribute(this.p, 3));
-    geo.setAttribute("color", new THREE.BufferAttribute(this.colors, 3));
-    this.points = onFx(
-      new THREE.Points(geo, kit.own(new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))),
-    );
-    this.points.frustumCulled = false;
-  }
-
-  emit(count: number, power = 1) {
-    for (let k = 0; k < count; k++) {
-      const i = this.next++ % this.n;
-      this.p.set([this.x + (Math.random() - 0.5) * 0.4, 0.4, this.z + (Math.random() - 0.5) * 0.4], i * 3);
-      this.v.set([(Math.random() - 0.5) * 0.8 * power, (1.2 + Math.random() * 1.6) * power, (Math.random() - 0.5) * 0.8 * power], i * 3);
-      this.life[i] = 1;
-    }
-  }
-
-  update(dt: number, t: number) {
-    for (let i = 0; i < this.n; i++) {
-      const k = i * 3;
-      if (this.life[i] <= 0) {
-        this.colors[k] = this.colors[k + 1] = this.colors[k + 2] = 0;
-        continue;
-      }
-      this.life[i] -= dt / 1.6;
-      this.p[k] += (this.v[k] + Math.sin(t * 4 + i) * 0.3) * dt;
-      this.p[k + 1] += this.v[k + 1] * dt;
-      this.p[k + 2] += this.v[k + 2] * dt;
-      this.v[k + 1] *= 1 - dt * 0.6;
-      const b = Math.max(0, this.life[i]) * (0.7 + 0.3 * Math.sin(t * 30 + i));
-      this.colors[k] = 2.2 * b;
-      this.colors[k + 1] = 1.0 * b * b;
-      this.colors[k + 2] = 0.25 * b * b * b;
-    }
-    const g = this.points.geometry;
-    (g.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-    (g.attributes.color as THREE.BufferAttribute).needsUpdate = true;
   }
 }
 

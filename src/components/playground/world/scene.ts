@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { CursorName } from "./cursors";
 import type { Pops, Ripples } from "./fx";
+import type { PixelFx } from "./pixfx";
 import type { Kit } from "./kit";
 import type { Layout } from "./layout";
 import type { Grass, Kind } from "./parts";
@@ -14,6 +15,9 @@ export type Tools = {
   ripples: Ripples;
   /** World units per screen pixel right now, for sizing pixel sprites. */
   unit: () => number;
+  /** The pixel effects layer (fire, sparks, splashes, glows), drawn the pixelfx way. */
+  fx: PixelFx;
+  camera: () => THREE.Camera;
 };
 
 export type Frame = { dt: number; t: number; night: number; wind: number };

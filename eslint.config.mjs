@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored from pixelfx (MIT); kept as close to upstream as possible.
+    "src/components/playground/world/pixelfx/**",
   ]),
 ]);
 

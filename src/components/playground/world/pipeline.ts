@@ -17,7 +17,8 @@ const vertexShader = /* glsl */ `
  * after t3ssel8r's pixel-art renders: depth edges darken a silhouette's
  * nearer pixel, normal edges brighten convex creases. On top of that:
  * filmic tone mapping, a cool-shadow / warm-light grade, a sky with stars
- * and a moon, and a light ordered (Bayer) dither so gradients stay smooth.
+ * and a moon, the pixel effects layer, and a light ordered (Bayer) dither so
+ * gradients stay smooth.
  */
 const fragmentShader = /* glsl */ `
   uniform sampler2D tDiffuse;
@@ -33,6 +34,8 @@ const fragmentShader = /* glsl */ `
   uniform float exposure;
   uniform float flash;
   uniform float levels;
+  uniform sampler2D tFxColor;
+  uniform sampler2D tFxLight;
   varying vec2 vUv;
 
   float getDepth(vec2 o) { return texture2D(tDepth, vUv + o * resolution.zw).r; }
@@ -118,6 +121,12 @@ const fragmentShader = /* glsl */ `
     col *= 1.0 - dot(q, q) * 0.4;
     col = toSRGB(clamp(col, 0.0, 1.0));
 
+    // The pixel effects layer (pixelfx's two buffers): pixels over the scene, then light added on top.
+    vec2 fuv = vec2(vUv.x, 1.0 - vUv.y);
+    vec4 fc = texture2D(tFxColor, fuv);
+    col = mix(col, fc.rgb, fc.a);
+    col = min(col + texture2D(tFxLight, fuv).rgb, vec3(1.0));
+
     float b = bayer(gl_FragCoord.xy) - 0.5;
     col = floor(col * levels + 0.5 + b) / levels;
 
@@ -172,11 +181,19 @@ export class PixelPipeline {
         exposure: { value: 1 },
         flash: { value: 0 },
         levels: { value: 40 },
+        tFxColor: { value: null },
+        tFxLight: { value: null },
       },
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.material);
     this.quad.frustumCulled = false;
     this.quadScene.add(this.quad);
+  }
+
+  /** The pixel effects layer's two buffers, as textures at the render's size. */
+  setFx(color: THREE.Texture, light: THREE.Texture) {
+    this.material.uniforms.tFxColor.value = color;
+    this.material.uniforms.tFxLight.value = light;
   }
 
   setSize(width: number, height: number) {

@@ -4,6 +4,7 @@ import { Cursor, Pops, Ripples } from "./fx";
 import { Kit } from "./kit";
 import type { Kind } from "./parts";
 import { PixelPipeline } from "./pipeline";
+import { PixelFx } from "./pixfx";
 import type { Hit, WorldId, WorldScene } from "./scene";
 import { createSky, sampleSky } from "./sky";
 import { camp } from "./worlds/camp";
@@ -59,7 +60,9 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
 
   const pops = new Pops(kit);
   const ripples = new Ripples(kit);
-  const world: WorldScene = WORLDS[opts.world]({ kit, pops, ripples, unit });
+  const fx = new PixelFx();
+  pipeline.setFx(fx.colorTex, fx.lightTex);
+  const world: WorldScene = WORLDS[opts.world]({ kit, pops, ripples, unit, fx, camera: () => camera });
   const { layout } = world;
   const cursor = new Cursor(kit, layout);
   const holder = new THREE.Group();
@@ -130,6 +133,7 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
     canvas.style.width = `${(lowW * device) / dpr}px`;
     canvas.style.height = `${(lowH * device) / dpr}px`;
     pipeline.setSize(lowW, lowH);
+    fx.setSize(lowW, lowH);
     placeCamera();
   };
 
@@ -270,6 +274,8 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
     updateGrass(t, wind);
     pops.update(dt);
     ripples.update(dt);
+    fx.update(dt);
+    fx.lightK = 0.7 + sky.night * 0.45;
 
     if (!down) {
       yaw += yawVel;
@@ -287,6 +293,13 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
     }
   };
 
+  const draw = (dt: number) => {
+    scene.updateMatrixWorld();
+    fx.unit = unit();
+    fx.render(camera, world.pickables, dt);
+    pipeline.render(scene, camera, sky, time);
+  };
+
   let raf = 0;
   let running = false;
   let last = 0;
@@ -297,9 +310,10 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
     last = now;
     const step = hoverAt || down || intro < 1 ? 0 : IDLE_STEP;
     if (pending < step) return;
-    update(Math.min(0.05, pending));
+    const dt = Math.min(0.05, pending);
+    update(dt);
     pending = 0;
-    pipeline.render(scene, camera, sky, time);
+    draw(dt);
   };
 
   const ro = new ResizeObserver(resize);
@@ -312,7 +326,7 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
     .catch(() => undefined)
     .then(() => {
       update(0);
-      pipeline.render(scene, camera, sky, time);
+      draw(0);
     });
 
   return {
@@ -341,6 +355,7 @@ export function mountWorld(host: HTMLElement, canvas: HTMLCanvasElement, opts: W
       });
       sun.shadow.map?.dispose();
       kit.dispose();
+      fx.dispose();
       pipeline.dispose();
       renderer.dispose();
     },

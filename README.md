@@ -39,7 +39,7 @@ src/
   components/
     home/              intro, project deck, tabs, desk widgets, music card
     project/           project cover card and its # mode line drawings
-    playground/        pixel islands (three.js, loaded on demand)
+    playground/        pixel islands (three.js + pixelfx effects, loaded on demand)
       world/           engine, pixel pipeline, island parts, the four worlds
     art/               gallery and lightbox
     layout/            page shell, dock, footer, # world mode (stars worker, blueprint overlay)
@@ -66,3 +66,11 @@ Export a WebP (about 2000px on the long side) to `public/art/` and add it to `sr
 ### Add your résumé
 
 Put the PDF at `public/resume.pdf` and set `resume: "/resume.pdf"` in `src/content/site.ts`.
+
+## Credits
+
+- The playground's pixel effects (fire, sparks, smoke, splashes, glints, glows) are drawn with the core of
+  [pixelfx](https://github.com/patch-gg/pixelfx) by Patch, which adapts Hugo Duprez's
+  [Sprite Fusion pixel art VFX](https://www.spritefusion.com/pixel-art-vfx). MIT; the licence is in
+  `src/components/playground/world/pixelfx/LICENSE`.
+- The islands' outline pass follows three.js's `RenderPixelatedPass` (MIT), after t3ssel8r's pixel-art renders.
